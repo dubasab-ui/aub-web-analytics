@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AUB Web Analytics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<style>
+:root {
+  --bg:        #EFF3FB;
+  --surface:   #FFFFFF;
+  --surface-2: #F4F7FD;
+  --border:    #D2DCEE;
+  --text:      #0B1829;
+  --text-2:    #4E6B92;
+  --accent:    #1748C8;
+  --accent-lt: #EBF0FF;
+  --good:      #0B8A52;
+  --good-lt:   #E6F7EF;
+  --bad:       #C92B2B;
+  --bad-lt:    #FDECEC;
+  --neutral:   #6B7A90;
+  --hdr:       #091535;
+  --hdr-text:  #E8EEF8;
+  --hdr-sub:   #7A9CC5;
+  --sep:       #CBD7EA;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:        #090F1E;
+    --surface:   #101C35;
+    --surface-2: #0B1529;
+    --border:    #1C2F52;
+    --text:      #DCE6F5;
+    --text-2:    #6890BC;
+    --accent:    #4C86FF;
+    --accent-lt: #0F1E45;
+    --good:      #22C77A;
+    --good-lt:   #0A2B1A;
+    --bad:       #F47070;
+    --bad-lt:    #2A0F0F;
+    --neutral:   #8CA3C0;
+    --hdr:       #060D1C;
+    --hdr-text:  #DCE6F5;
+    --hdr-sub:   #567BA8;
+    --sep:       #182A48;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:        #090F1E;
+  --surface:   #101C35;
+  --surface-2: #0B1529;
+  --border:    #1C2F52;
+  --text:      #DCE6F5;
+  --text-2:    #6890BC;
+  --accent:    #4C86FF;
+  --accent-lt: #0F1E45;
+  --good:      #22C77A;
+  --good-lt:   #0A2B1A;
+  --bad:       #F47070;
+  --bad-lt:    #2A0F0F;
+  --neutral:   #8CA3C0;
+  --hdr:       #060D1C;
+  --hdr-text:  #DCE6F5;
+  --hdr-sub:   #567BA8;
+  --sep:       #182A48;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  margin: 0;
+  padding: 0 16px;
+}
+
+/* === HEADER === */
+.hdr {
+  background: var(--hdr);
+  margin: 0 -16px;
+  padding: 18px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.hdr-brand {
+  display: flex; align-items: center; gap: 14px;
+}
+.hdr-logo {
+  width: 40px; height: 40px;
+  background: var(--accent);
+  border-radius: 10px;
+  display: grid; place-items: center;
+  font-size: 1.2rem; font-weight: 800;
+  color: #fff; flex-shrink: 0;
+  letter-spacing: -1px;
+}
+.hdr-title { color: var(--hdr-text); font-size: 1rem; font-weight: 700; margin: 0; line-height: 1.2; }
+.hdr-sub   { color: var(--hdr-sub);  font-size: 0.72rem; margin-top: 2px; }
+.hdr-date  { color: var(--hdr-sub);  font-size: 0.7rem;  text-align: right; white-space: nowrap; }
+
+/* === LAYOUT === */
+.main {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 24px 0 48px;
+}
+.eyebrow {
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  margin: 0 0 10px;
+}
+
+/* === RANK TILES === */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+@media (max-width: 500px) {
+  .tiles { grid-template-columns: 1fr 1fr; }
+  .tile:last-child { grid-column: span 2; }
+}
+.tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+.tile-lbl {
+  font-size: 0.67rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--text-2); margin-bottom: 6px;
+}
+.tile-val {
+  font-size: 1.75rem; font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.tile-ch {
+  margin-top: 6px; font-size: 0.75rem; font-weight: 600;
+  display: flex; align-items: center; gap: 4px;
+}
+.good  { color: var(--good); }
+.bad   { color: var(--bad);  }
+.neut  { color: var(--neutral); }
+
+/* === META METRICS === */
+.meta-row {
+  display: flex; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.meta-tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 11px 15px;
+  flex: 1; min-width: 90px;
+}
+.meta-lbl {
+  font-size: 0.63rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--text-2); margin-bottom: 4px;
+}
+.meta-val {
+  font-size: 1rem; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* === CHART === */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+.card-title { font-size: 0.82rem; font-weight: 600; margin: 0 0 14px; }
+.chart-wrap { position: relative; height: 190px; }
+
+/* === CHART TABS === */
+.chart-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.chart-tab {
+  font-size: 0.72rem; font-weight: 600;
+  padding: 6px 12px; border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text-2);
+  cursor: pointer; font-family: inherit;
+}
+.chart-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* === TABLE === */
+.tbl-wrap { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  min-width: 680px;
+}
+thead th {
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 0.64rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.05em;
+  padding: 9px 14px; text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+tbody td {
+  padding: 10px 14px;
+  border-top: 1px solid var(--sep);
+  color: var(--text);
+  white-space: nowrap;
+}
+tbody tr:hover td { background: var(--surface-2); }
+.row-latest td { background: var(--accent-lt); }
+.row-latest:hover td { background: var(--accent-lt); filter: brightness(0.97); }
+
+/* === STATES === */
+.state {
+  text-align: center; padding: 60px 20px;
+  color: var(--text-2); font-size: 0.88rem;
+}
+.spin {
+  display: inline-block;
+  width: 24px; height: 24px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: rot 0.7s linear infinite;
+  margin-bottom: 12px;
+}
+@keyframes rot { to { transform: rotate(360deg); } }
+</style>
+
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-brand">
+    <div class="hdr-logo">АУБ</div>
+    <div>
+      <div class="hdr-title">aub.org.ua — SimilarWeb Analytics</div>
+      <div class="hdr-sub">Асоціація українських банків · Щомісячний трафік-моніторинг</div>
+    </div>
+  </div>
+  <div class="hdr-date" id="hdDate"></div>
+</header>
+
+<div class="main">
+
+  <div id="stateLoading" class="state">
+    <div class="spin"></div><br>Завантаження даних…
+  </div>
+
+  <div id="stateEmpty" class="state" hidden>
+    Даних ще немає. Перший збір відбудеться після 10 числа наступного місяця.
+  </div>
+
+  <div id="stateContent" hidden>
+
+    <p class="eyebrow">Останній місяць: <strong id="latestLabel"></strong></p>
+
+    <!-- Rank tiles -->
+    <div class="tiles">
+      <div class="tile">
+        <div class="tile-lbl">Global Rank</div>
+        <div class="tile-val" id="tGlobal">—</div>
+        <div class="tile-ch" id="tGlobalCh"></div>
+      </div>
+      <div class="tile">
+        <div class="tile-lbl">Рейтинг в Україні</div>
+        <div class="tile-val" id="tUA">—</div>
+        <div class="tile-ch" id="tUACh"></div>
+      </div>
+      <div class="tile">
+        <div class="tile-lbl">Категорія (Finance, UA)</div>
+        <div class="tile-val" id="tCat">—</div>
+        <div class="tile-ch" id="tCatCh"></div>
+      </div>
+    </div>
+
+    <!-- Secondary metrics -->
+    <div class="meta-row">
+      <div class="meta-tile">
+        <div class="meta-lbl">Bounce Rate</div>
+        <div class="meta-val" id="mBounce">—</div>
+      </div>
+      <div class="meta-tile">
+        <div class="meta-lbl">Pages / Visit</div>
+        <div class="meta-val" id="mPages">—</div>
+      </div>
+      <div class="meta-tile">
+        <div class="meta-lbl">Avg Duration</div>
+        <div class="meta-val" id="mDur">—</div>
+      </div>
+      <div class="meta-tile">
+        <div class="meta-lbl">Трафік MoM</div>
+        <div class="meta-val" id="mMoM">—</div>
+      </div>
+      <div class="meta-tile">
+        <div class="meta-lbl">Direct %</div>
+        <div class="meta-val" id="mDirect">—</div>
+      </div>
+      <div class="meta-tile">
+        <div class="meta-lbl">Top Country</div>
+        <div class="meta-val" id="mCountry">—</div>
+      </div>
+    </div>
+
+    <!-- Chart -->
+    <div class="card">
+      <div class="card-title" id="chartTitle">Динаміка рейтингу в Україні (↓ = краще)</div>
+      <div class="chart-tabs" id="chartTabs">
+        <button class="chart-tab active" data-metric="ukraine_rank">UA Rank</button>
+        <button class="chart-tab" data-metric="global_rank">Global Rank</button>
+        <button class="chart-tab" data-metric="category_rank">Category Rank</button>
+        <button class="chart-tab" data-metric="total_visits">Total Visits</button>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="rankChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card" style="padding:0; overflow:hidden;">
+      <div style="padding:14px 18px 10px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between;">
+        <div class="card-title" style="margin:0;">Усі місяці</div>
+        <div style="font-size:0.68rem; color:var(--text-2);" id="rowCount"></div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Місяць</th>
+              <th>Global Rank</th>
+              <th>UA Rank</th>
+              <th>Category</th>
+              <th>MoM %</th>
+              <th>Bounce</th>
+              <th>Pages</th>
+              <th>Duration</th>
+              <th>Direct</th>
+              <th>Зібрано</th>
+            </tr>
+          </thead>
+          <tbody id="tBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(async () => {
+  const show = (id) => {
+    ['stateLoading','stateEmpty','stateContent'].forEach(x => {
+      document.getElementById(x).hidden = (x !== id);
+    });
+  };
+
+  let rows = [];
+  try {
+    const res = await fetch('data.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    rows = await res.json();
+    rows.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  } catch (e) {
+    document.getElementById('stateLoading').textContent = 'Помилка завантаження даних: ' + (e.message || e);
+    return;
+  }
+
+  if (rows.length === 0) { show('stateEmpty'); return; }
+  show('stateContent');
+
+  const fmt = n => (n != null ? Number(n).toLocaleString('uk-UA') : '—');
+  const pct = n => (n != null ? n + '%' : '—');
+
+  // rank change badge: positive = improved (rank number went down)
+  function chBadge(val) {
+    if (val == null) return '';
+    const ok = val > 0;
+    return `<span class="${ok ? 'good' : 'bad'}">${ok ? '↑' : '↓'} ${fmt(Math.abs(val))}</span>`;
+  }
+
+  const latest = rows[rows.length - 1];
+  document.getElementById('hdDate').textContent = 'Оновлено: ' + (latest.collected_at || latest.date || '—');
+  document.getElementById('latestLabel').textContent = latest.label || latest.date || '—';
+
+  // Tiles
+  document.getElementById('tGlobal').textContent   = '#' + fmt(latest.global_rank);
+  document.getElementById('tGlobalCh').innerHTML   = chBadge(latest.global_rank_change);
+  document.getElementById('tUA').textContent        = '#' + fmt(latest.ukraine_rank);
+  document.getElementById('tUACh').innerHTML        = chBadge(latest.ukraine_rank_change);
+  document.getElementById('tCat').textContent       = '#' + (latest.category_rank ?? '—');
+  document.getElementById('tCatCh').innerHTML       = chBadge(latest.category_rank_change);
+
+  // Meta
+  document.getElementById('mBounce').textContent  = pct(latest.bounce_rate);
+  document.getElementById('mPages').textContent   = latest.pages_per_visit ?? '—';
+  document.getElementById('mDur').textContent     = latest.avg_duration ?? '—';
+  const mEl = document.getElementById('mMoM');
+  if (latest.traffic_change_pct != null) {
+    const v = latest.traffic_change_pct;
+    mEl.innerHTML = `<span class="${v >= 0 ? 'good' : 'bad'}">${v >= 0 ? '+' : ''}${v}%</span>`;
+  }
+  document.getElementById('mDirect').textContent  = pct(latest.direct_traffic_pct);
+  document.getElementById('mCountry').textContent = latest.top_country_1
+    ? `${latest.top_country_1} ${pct(latest.top_country_1_pct)}`
+    : '—';
+
+  // Chart
+  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches
+    || document.documentElement.dataset.theme === 'dark';
+  const c = {
+    line:   dark ? '#4C86FF' : '#1748C8',
+    fill:   dark ? '#4C86FF22' : '#1748C815',
+    grid:   dark ? '#1C2F52' : '#D2DCEE',
+    tick:   dark ? '#567BA8' : '#4E6B92',
+  };
+
+  const chartLabels = rows.map(r => r.label || r.date);
+
+  const METRICS = {
+    ukraine_rank:  { title: 'Динаміка рейтингу в Україні',          reverse: true,  fmt: v => '#' + fmt(v), tip: v => '#' + fmt(v) + ' в Україні' },
+    global_rank:   { title: 'Динаміка Global Rank',                 reverse: true,  fmt: v => '#' + fmt(v), tip: v => '#' + fmt(v) + ' у світі' },
+    category_rank: { title: 'Динаміка Category Rank (Finance, UA)', reverse: true,  fmt: v => '#' + fmt(v), tip: v => '#' + fmt(v) + ' у категорії' },
+    total_visits:  { title: 'Динаміка Total Visits',                reverse: false, fmt: v => fmt(v),      tip: v => fmt(v) + ' візитів' },
+  };
+
+  let rankChart = null;
+
+  function renderChart(metricKey) {
+    const m = METRICS[metricKey];
+    document.getElementById('chartTitle').textContent = m.title + (m.reverse ? ' (↓ = краще)' : ' (↑ = краще)');
+    const data = rows.map(r => (r[metricKey] != null ? r[metricKey] : null));
+
+    if (rankChart) { rankChart.destroy(); }
+    const ctx = document.getElementById('rankChart').getContext('2d');
+    rankChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: chartLabels,
+        datasets: [{
+          data,
+          borderColor: c.line,
+          backgroundColor: c.fill,
+          fill: true, tension: 0.35,
+          pointRadius: 5, pointHoverRadius: 7,
+          pointBackgroundColor: c.line,
+          borderWidth: 2,
+          spanGaps: false,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: ctx => ' ' + m.tip(ctx.raw)
+            }
+          }
+        },
+        scales: {
+          y: {
+            reverse: m.reverse,
+            ticks: { color: c.tick, callback: v => m.fmt(v) },
+            grid:  { color: c.grid }
+          },
+          x: {
+            ticks: { color: c.tick },
+            grid:  { color: c.grid }
+          }
+        }
+      }
+    });
+  }
+
+  renderChart('ukraine_rank');
+
+  document.getElementById('chartTabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('.chart-tab');
+    if (!btn) return;
+    document.querySelectorAll('.chart-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderChart(btn.dataset.metric);
+  });
+
+  // Table
+  document.getElementById('rowCount').textContent = rows.length + ' місяців';
+  const tbody = document.getElementById('tBody');
+  [...rows].reverse().forEach((r, i) => {
+    const isLatest = i === 0;
+    const mom = r.traffic_change_pct != null
+      ? `<span class="${r.traffic_change_pct >= 0 ? 'good' : 'bad'}">${r.traffic_change_pct >= 0 ? '+' : ''}${r.traffic_change_pct}%</span>`
+      : '—';
+    const tr = document.createElement('tr');
+    if (isLatest) tr.className = 'row-latest';
+    tr.innerHTML = `
+      <td><strong>${r.label || r.date}</strong></td>
+      <td>#${fmt(r.global_rank)}</td>
+      <td>#${fmt(r.ukraine_rank)}</td>
+      <td>#${r.category_rank ?? '—'}</td>
+      <td>${mom}</td>
+      <td>${pct(r.bounce_rate)}</td>
+      <td>${r.pages_per_visit ?? '—'}</td>
+      <td>${r.avg_duration ?? '—'}</td>
+      <td>${pct(r.direct_traffic_pct)}</td>
+      <td>${r.collected_at || '—'}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+})();
+</script>
+</body>
+</html>
