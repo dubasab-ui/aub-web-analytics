@@ -388,6 +388,11 @@ tbody tr:hover td { background: var(--surface-2); }
 
   const fmt = n => (n != null ? Number(n).toLocaleString('uk-UA') : '—');
   const pct = n => (n != null ? n + '%' : '—');
+  const MON = ['січ','лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру'];
+  const fmtDate = s => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+    return m ? `${+m[3]} ${MON[+m[2] - 1]} ${m[1]}` : (s || '—');
+  };
 
   // rank change badge: positive = improved (rank number went down)
   function chBadge(val) {
@@ -397,7 +402,7 @@ tbody tr:hover td { background: var(--surface-2); }
   }
 
   const latest = rows[rows.length - 1];
-  document.getElementById('hdDate').textContent = 'Оновлено: ' + (latest.collected_at || latest.date || '—');
+  document.getElementById('hdDate').textContent = 'Оновлено: ' + fmtDate(latest.collected_at || latest.date);
   document.getElementById('latestLabel').textContent = latest.label || latest.date || '—';
 
   // Tiles
@@ -520,7 +525,7 @@ tbody tr:hover td { background: var(--surface-2); }
       <td>${r.pages_per_visit ?? '—'}</td>
       <td>${r.avg_duration ?? '—'}</td>
       <td>${pct(r.direct_traffic_pct)}</td>
-      <td>${r.collected_at || '—'}</td>
+      <td>${fmtDate(r.collected_at)}</td>
     `;
     tbody.appendChild(tr);
   });
